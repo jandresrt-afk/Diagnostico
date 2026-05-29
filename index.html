@@ -1,0 +1,1699 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0B2545">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>DIAGNÓSTICO IA · Madurez Institucional</title>
+
+<!-- PWA manifest (inline via JS below) -->
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230B2545'/%3E%3Ctext x='50' y='68' font-size='54' text-anchor='middle' fill='%23fff' font-family='sans-serif' font-weight='bold'%3EIA%3C/text%3E%3C/svg%3E">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script>if(typeof qrcode==='undefined'){document.write('<script src="https://unpkg.com/qrcode-generator@1.4.4/qrcode.js"><\/script>')}</script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+<style>
+  :root{
+    /* Institutional palette */
+    --navy:#0B2545;
+    --navy-2:#13315C;
+    --navy-3:#1B3A5F;
+    --blue:#2A6FDB;
+    --blue-light:#4A90E2;
+    --teal:#1CA7A0;
+    --green:#16A34A;
+    --green-soft:#22C55E;
+    --amber:#F59E0B;
+    --amber-soft:#FBBF24;
+    --red:#DC2626;
+    --red-soft:#EF4444;
+    --bg:#F4F7FB;
+    --surface:#FFFFFF;
+    --surface-2:#F8FAFD;
+    --ink:#0F172A;
+    --ink-soft:#475569;
+    --ink-faint:#94A3B8;
+    --border:#E2E8F0;
+    --shadow:rgba(11,37,69,0.08);
+    --shadow-lg:rgba(11,37,69,0.16);
+  }
+  [data-theme="dark"]{
+    --navy:#060F1F;
+    --navy-2:#0D1B30;
+    --navy-3:#13243D;
+    --bg:#0A1322;
+    --surface:#111E33;
+    --surface-2:#0D1828;
+    --ink:#E8EEF6;
+    --ink-soft:#9FB3C8;
+    --ink-faint:#5A7290;
+    --border:#1E3050;
+    --shadow:rgba(0,0,0,0.3);
+    --shadow-lg:rgba(0,0,0,0.5);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{min-height:100%}
+  body{
+    font-family:'Outfit',system-ui,sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    transition:background 0.3s,color 0.3s;
+    overflow-x:hidden;
+  }
+  .display{font-family:'Sora',sans-serif;font-weight:800;letter-spacing:-0.02em}
+  h1,h2,h3,h4{font-family:'Sora',sans-serif;letter-spacing:-0.01em}
+
+  /* ───── App shell ───── */
+  .app{min-height:100vh;display:flex;flex-direction:column}
+
+  /* ───── Topbar ───── */
+  .topbar{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:14px 22px;background:var(--surface);
+    border-bottom:1px solid var(--border);
+    position:sticky;top:0;z-index:50;
+    box-shadow:0 1px 0 var(--shadow);
+  }
+  .brand{display:flex;align-items:center;gap:11px;cursor:pointer}
+  .brand-mark{
+    width:38px;height:38px;border-radius:11px;
+    background:linear-gradient(135deg,var(--blue) 0%,var(--teal) 100%);
+    display:flex;align-items:center;justify-content:center;
+    color:white;font-family:'Sora';font-weight:800;font-size:17px;
+    box-shadow:0 4px 12px -2px rgba(42,111,219,0.5);
+  }
+  .brand-text{display:flex;flex-direction:column;line-height:1.1}
+  .brand-title{font-family:'Sora';font-weight:700;font-size:15px;color:var(--ink)}
+  .brand-sub{font-size:10px;color:var(--ink-faint);letter-spacing:0.08em;text-transform:uppercase;font-weight:600}
+  .topbar-actions{display:flex;align-items:center;gap:8px}
+  .icon-btn{
+    width:38px;height:38px;border-radius:10px;border:1px solid var(--border);
+    background:var(--surface);color:var(--ink-soft);cursor:pointer;
+    display:flex;align-items:center;justify-content:center;font-size:17px;
+    transition:all 0.2s;
+  }
+  .icon-btn:hover{background:var(--surface-2);border-color:var(--blue);color:var(--blue)}
+  .sync-badge{
+    display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;
+    font-size:11px;font-weight:600;border:1px solid var(--border);
+    background:var(--surface);
+  }
+  .sync-dot{width:8px;height:8px;border-radius:50%;background:var(--ink-faint)}
+  .sync-badge.online .sync-dot{background:var(--green);box-shadow:0 0 0 3px rgba(22,163,74,0.2)}
+  .sync-badge.offline .sync-dot{background:var(--amber)}
+  .sync-badge.online{color:var(--green)}
+  .sync-badge.offline{color:var(--amber)}
+
+  /* ───── Screens ───── */
+  .screen{display:none;flex:1;flex-direction:column;animation:fade 0.4s ease}
+  .screen.active{display:flex}
+  @keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+  .container{width:100%;max-width:1180px;margin:0 auto;padding:28px 22px}
+  .container-narrow{max-width:680px}
+
+  /* ───── HOME (mode selection) ───── */
+  .home{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 22px;max-width:760px;margin:0 auto}
+  .home-eyebrow{font-size:11px;letter-spacing:0.28em;color:var(--blue);font-weight:700;text-transform:uppercase;margin-bottom:16px}
+  .home-title{font-size:clamp(36px,6vw,68px);line-height:1.02;margin-bottom:16px;color:var(--ink)}
+  .home-title .accent{background:linear-gradient(120deg,var(--blue) 0%,var(--teal) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .home-sub{font-size:clamp(15px,1.6vw,18px);color:var(--ink-soft);max-width:560px;line-height:1.6;margin-bottom:40px}
+  .mode-cards{display:grid;grid-template-columns:1fr 1fr;gap:18px;width:100%;max-width:620px}
+  @media(max-width:560px){.mode-cards{grid-template-columns:1fr}}
+  .mode-card{
+    padding:30px 26px;border-radius:20px;cursor:pointer;text-align:left;
+    background:var(--surface);border:1.5px solid var(--border);
+    transition:all 0.25s;position:relative;overflow:hidden;
+  }
+  .mode-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,var(--blue) 0%,var(--teal) 100%);opacity:0;transition:opacity 0.25s}
+  .mode-card:hover{transform:translateY(-4px);box-shadow:0 18px 40px -12px var(--shadow-lg);border-color:transparent}
+  .mode-card-icon{width:54px;height:54px;border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:26px;margin-bottom:16px;background:linear-gradient(135deg,var(--blue) 0%,var(--teal) 100%);color:white;box-shadow:0 8px 20px -6px rgba(42,111,219,0.5)}
+  .mode-card.facilitator .mode-card-icon{background:linear-gradient(135deg,var(--navy) 0%,var(--blue) 100%)}
+  .mode-card-title{font-family:'Sora';font-weight:700;font-size:20px;margin-bottom:6px;color:var(--ink)}
+  .mode-card-desc{font-size:13px;color:var(--ink-soft);line-height:1.5}
+  .home-foot{margin-top:38px;font-size:12px;color:var(--ink-faint);display:flex;gap:18px;flex-wrap:wrap;justify-content:center}
+  .home-foot span{display:flex;align-items:center;gap:6px}
+
+  /* ───── Buttons ───── */
+  .btn{
+    padding:13px 26px;border-radius:12px;border:none;cursor:pointer;
+    font-family:'Outfit';font-weight:600;font-size:14px;
+    transition:all 0.2s;display:inline-flex;align-items:center;gap:8px;justify-content:center;
+  }
+  .btn-primary{background:linear-gradient(135deg,var(--blue) 0%,var(--blue-light) 100%);color:white;box-shadow:0 8px 20px -6px rgba(42,111,219,0.5)}
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 12px 28px -6px rgba(42,111,219,0.7)}
+  .btn-ghost{background:var(--surface);color:var(--ink);border:1.5px solid var(--border)}
+  .btn-ghost:hover{background:var(--surface-2);border-color:var(--blue)}
+  .btn-danger{background:var(--surface);color:var(--red);border:1.5px solid var(--border)}
+  .btn-danger:hover{background:rgba(220,38,38,0.06);border-color:var(--red)}
+  .btn:disabled{opacity:0.5;cursor:not-allowed;transform:none}
+  .btn-lg{padding:16px 34px;font-size:15px;border-radius:14px}
+  .btn-block{width:100%}
+
+  /* ───── Cards / panels ───── */
+  .panel{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:24px;box-shadow:0 2px 8px var(--shadow)}
+  .panel-title{font-family:'Sora';font-weight:700;font-size:18px;margin-bottom:4px;color:var(--ink)}
+  .panel-sub{font-size:13px;color:var(--ink-soft);margin-bottom:18px}
+
+  /* ───── Form fields ───── */
+  .field{margin-bottom:16px}
+  .field-label{display:block;font-size:12px;font-weight:600;color:var(--ink-soft);margin-bottom:6px;letter-spacing:0.02em}
+  .field-input,.field-select,.field-textarea{
+    width:100%;padding:12px 14px;border-radius:11px;
+    border:1.5px solid var(--border);background:var(--surface-2);
+    color:var(--ink);font-family:'Outfit';font-size:14px;transition:all 0.2s;
+  }
+  .field-input:focus,.field-select:focus,.field-textarea:focus{outline:none;border-color:var(--blue);background:var(--surface);box-shadow:0 0 0 3px rgba(42,111,219,0.12)}
+  .field-textarea{resize:vertical;min-height:80px}
+  .field-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:560px){.field-row{grid-template-columns:1fr}}
+
+  /* ───── Facilitator: create room ───── */
+  .fac-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}
+  @media(max-width:880px){.fac-grid{grid-template-columns:1fr}}
+
+  /* ───── Room created / lobby ───── */
+  .room-hero{text-align:center;padding:20px}
+  .room-code-label{font-size:12px;letter-spacing:0.2em;text-transform:uppercase;color:var(--ink-faint);font-weight:600;margin-bottom:10px}
+  .room-code{font-family:'Sora';font-weight:800;font-size:clamp(40px,7vw,72px);letter-spacing:0.04em;background:linear-gradient(120deg,var(--blue),var(--teal));-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1;margin-bottom:18px}
+  .qr-wrap{background:white;padding:16px;border-radius:16px;display:inline-flex;box-shadow:0 10px 30px -10px var(--shadow-lg)}
+  .qr-wrap img{display:block;width:200px;height:200px}
+  .room-url{margin-top:14px;font-size:12px;color:var(--ink-faint);word-break:break-all;font-family:monospace;background:var(--surface-2);padding:8px 12px;border-radius:8px;max-width:300px;margin-left:auto;margin-right:auto}
+
+  /* ───── Live stats / participants ───── */
+  .stat-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:14px;margin-bottom:20px}
+  .stat-tile{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px;box-shadow:0 2px 8px var(--shadow)}
+  .stat-value{font-family:'Sora';font-weight:800;font-size:34px;color:var(--ink);line-height:1}
+  .stat-label{font-size:12px;color:var(--ink-soft);margin-top:6px;font-weight:500}
+  .stat-tile.accent-blue .stat-value{color:var(--blue)}
+  .stat-tile.accent-green .stat-value{color:var(--green)}
+  .stat-tile.accent-amber .stat-value{color:var(--amber)}
+
+  .participant-list{display:flex;flex-direction:column;gap:8px;max-height:300px;overflow-y:auto}
+  .participant-item{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:12px;background:var(--surface-2);border:1px solid var(--border);animation:slidein 0.3s ease}
+  @keyframes slidein{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:translateX(0)}}
+  .participant-avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--teal));color:white;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex-shrink:0}
+  .participant-name{font-weight:600;font-size:14px;flex:1}
+  .participant-progress{font-size:12px;color:var(--ink-soft);font-weight:600}
+  .pbar{height:5px;border-radius:3px;background:var(--border);overflow:hidden;width:60px}
+  .pbar-fill{height:100%;background:linear-gradient(90deg,var(--blue),var(--teal));border-radius:3px;transition:width 0.4s}
+
+  /* ───── Tabs ───── */
+  .tabs{display:flex;gap:4px;background:var(--surface-2);padding:5px;border-radius:13px;margin-bottom:22px;border:1px solid var(--border);overflow-x:auto}
+  .tab{padding:10px 18px;border-radius:9px;border:none;background:transparent;color:var(--ink-soft);font-family:'Outfit';font-weight:600;font-size:13px;cursor:pointer;white-space:nowrap;transition:all 0.2s}
+  .tab.active{background:var(--surface);color:var(--blue);box-shadow:0 2px 6px var(--shadow)}
+
+  /* ───── Participant survey ───── */
+  .survey-head{padding:22px 0 10px}
+  .survey-progress-bar{height:8px;border-radius:4px;background:var(--border);overflow:hidden;margin:14px 0}
+  .survey-progress-fill{height:100%;background:linear-gradient(90deg,var(--blue),var(--teal));border-radius:4px;transition:width 0.5s}
+  .section-pill{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;background:rgba(42,111,219,0.1);color:var(--blue);font-size:12px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;margin-bottom:14px}
+  .question-block{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:24px;margin-bottom:16px;box-shadow:0 2px 8px var(--shadow)}
+  .question-text{font-family:'Sora';font-weight:600;font-size:17px;line-height:1.4;margin-bottom:6px;color:var(--ink)}
+  .question-help{font-size:13px;color:var(--ink-soft);margin-bottom:16px;line-height:1.45}
+
+  /* Semaforo options */
+  .semaforo{display:grid;gap:11px}
+  .sem-opt{
+    display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:14px;
+    border:2px solid var(--border);background:var(--surface-2);cursor:pointer;
+    transition:all 0.18s;text-align:left;font-family:'Outfit';
+  }
+  .sem-opt:hover{transform:translateX(3px)}
+  .sem-dot{width:26px;height:26px;border-radius:50%;flex-shrink:0;box-shadow:0 0 0 4px transparent;transition:box-shadow 0.2s}
+  .sem-opt .sem-text{font-weight:600;font-size:15px;color:var(--ink);flex:1}
+  .sem-opt .sem-desc{font-size:12px;color:var(--ink-soft);font-weight:400;display:block;margin-top:2px}
+  .sem-green .sem-dot{background:var(--green-soft)}
+  .sem-amber .sem-dot{background:var(--amber-soft)}
+  .sem-red .sem-dot{background:var(--red-soft)}
+  .sem-opt.selected.sem-green{border-color:var(--green);background:rgba(22,163,74,0.08)}
+  .sem-opt.selected.sem-green .sem-dot{box-shadow:0 0 0 4px rgba(22,163,74,0.25)}
+  .sem-opt.selected.sem-amber{border-color:var(--amber);background:rgba(245,158,11,0.08)}
+  .sem-opt.selected.sem-amber .sem-dot{box-shadow:0 0 0 4px rgba(245,158,11,0.25)}
+  .sem-opt.selected.sem-red{border-color:var(--red);background:rgba(220,38,38,0.08)}
+  .sem-opt.selected.sem-red .sem-dot{box-shadow:0 0 0 4px rgba(220,38,38,0.25)}
+
+  /* Likert / scale */
+  .likert{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+  .likert-opt{padding:14px 6px;border-radius:12px;border:2px solid var(--border);background:var(--surface-2);cursor:pointer;text-align:center;transition:all 0.18s;font-family:'Outfit'}
+  .likert-opt:hover{transform:translateY(-2px)}
+  .likert-num{font-family:'Sora';font-weight:800;font-size:22px;color:var(--ink-soft)}
+  .likert-lab{font-size:10px;color:var(--ink-faint);margin-top:4px;line-height:1.2}
+  .likert-opt.selected{border-color:var(--blue);background:rgba(42,111,219,0.1)}
+  .likert-opt.selected .likert-num{color:var(--blue)}
+
+  /* Multi-select */
+  .multi{display:grid;gap:10px}
+  .multi-opt{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:12px;border:2px solid var(--border);background:var(--surface-2);cursor:pointer;transition:all 0.18s}
+  .multi-check{width:22px;height:22px;border-radius:6px;border:2px solid var(--ink-faint);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all 0.2s}
+  .multi-opt.selected{border-color:var(--blue);background:rgba(42,111,219,0.08)}
+  .multi-opt.selected .multi-check{background:var(--blue);border-color:var(--blue);color:white}
+  .multi-text{font-weight:500;font-size:14px;color:var(--ink)}
+
+  /* survey nav */
+  .survey-nav{display:flex;gap:12px;justify-content:space-between;padding:20px 0 40px;position:sticky;bottom:0;background:linear-gradient(transparent,var(--bg) 30%);margin-top:8px}
+
+  /* ───── Dashboard charts ───── */
+  .chart-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+  .chart-card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:22px;box-shadow:0 2px 8px var(--shadow)}
+  .chart-card-title{font-family:'Sora';font-weight:700;font-size:15px;margin-bottom:4px;color:var(--ink)}
+  .chart-card-sub{font-size:12px;color:var(--ink-soft);margin-bottom:16px}
+  .chart-canvas-wrap{position:relative;height:240px}
+  .chart-canvas-wrap.tall{height:320px}
+
+  /* Semaforo madurez gauge */
+  .madurez-card{background:linear-gradient(135deg,var(--navy) 0%,var(--navy-2) 100%);border-radius:18px;padding:28px;color:white;text-align:center}
+  .madurez-level{display:inline-flex;align-items:center;gap:10px;padding:8px 20px;border-radius:999px;font-family:'Sora';font-weight:700;font-size:16px;margin-top:8px}
+  .madurez-score{font-family:'Sora';font-weight:800;font-size:56px;line-height:1;margin:8px 0}
+
+  /* question result rows */
+  .qresult{margin-bottom:18px}
+  .qresult-text{font-weight:600;font-size:14px;margin-bottom:10px;color:var(--ink)}
+  .qresult-bars{display:flex;flex-direction:column;gap:7px}
+  .qbar-row{display:flex;align-items:center;gap:10px;font-size:13px}
+  .qbar-label{width:130px;flex-shrink:0;color:var(--ink-soft);font-weight:500;font-size:12px}
+  .qbar-track{flex:1;height:24px;border-radius:7px;background:var(--surface-2);overflow:hidden;position:relative}
+  .qbar-fill{height:100%;border-radius:7px;transition:width 0.6s;display:flex;align-items:center;padding-left:8px;color:white;font-weight:700;font-size:11px;min-width:fit-content}
+  .qbar-pct{width:46px;text-align:right;font-weight:700;color:var(--ink);font-size:13px}
+
+  /* ───── Empty states ───── */
+  .empty{text-align:center;padding:50px 24px;color:var(--ink-faint)}
+  .empty-icon{font-size:48px;margin-bottom:14px;opacity:0.5}
+  .empty-text{font-size:14px;font-style:italic}
+
+  /* ───── History list ───── */
+  .history-item{display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:14px;background:var(--surface);border:1px solid var(--border);margin-bottom:10px;transition:all 0.2s}
+  .history-item:hover{border-color:var(--blue);box-shadow:0 4px 14px var(--shadow)}
+  .history-info{flex:1}
+  .history-name{font-family:'Sora';font-weight:700;font-size:15px;color:var(--ink)}
+  .history-meta{font-size:12px;color:var(--ink-soft);margin-top:3px}
+  .history-badge{padding:4px 12px;border-radius:999px;font-size:11px;font-weight:700}
+  .history-badge.open{background:rgba(22,163,74,0.12);color:var(--green)}
+  .history-badge.closed{background:rgba(148,163,184,0.15);color:var(--ink-faint)}
+
+  /* ───── Join screen (participant) ───── */
+  .join{flex:1;display:flex;flex-direction:column;justify-content:center;max-width:440px;margin:0 auto;width:100%;padding:30px 22px}
+  .join-icon{width:72px;height:72px;border-radius:20px;background:linear-gradient(135deg,var(--blue),var(--teal));display:flex;align-items:center;justify-content:center;font-size:34px;margin:0 auto 22px;box-shadow:0 12px 30px -8px rgba(42,111,219,0.5)}
+  .join-title{font-family:'Sora';font-weight:800;font-size:30px;text-align:center;margin-bottom:8px;color:var(--ink)}
+  .join-sub{font-size:14px;color:var(--ink-soft);text-align:center;margin-bottom:28px}
+
+  /* ───── Modal ───── */
+  .modal-overlay{position:fixed;inset:0;background:rgba(11,37,69,0.6);backdrop-filter:blur(6px);z-index:200;display:none;align-items:center;justify-content:center;padding:20px}
+  .modal-overlay.show{display:flex;animation:fade 0.25s ease}
+  .modal{background:var(--surface);border-radius:20px;padding:28px;max-width:480px;width:100%;box-shadow:0 30px 70px -20px rgba(0,0,0,0.5);max-height:88vh;overflow-y:auto}
+  .modal-title{font-family:'Sora';font-weight:700;font-size:20px;margin-bottom:8px}
+  .modal-text{font-size:14px;color:var(--ink-soft);line-height:1.5;margin-bottom:20px}
+  .modal-actions{display:flex;gap:10px;justify-content:flex-end}
+
+  /* ───── Toast ───── */
+  .toast-stack{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:300;display:flex;flex-direction:column;gap:8px;pointer-events:none;align-items:center}
+  .toast{padding:12px 20px;border-radius:12px;background:var(--navy);color:white;font-size:13px;font-weight:600;box-shadow:0 10px 30px -8px rgba(0,0,0,0.5);animation:toastin 0.3s ease,toastout 0.3s ease 3.2s forwards;max-width:90vw}
+  .toast.success{background:var(--green)}
+  .toast.error{background:var(--red)}
+  @keyframes toastin{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes toastout{to{opacity:0;transform:translateY(14px)}}
+
+  /* ───── Fullscreen dashboard ───── */
+  .fullscreen-mode .topbar,.fullscreen-mode .tabs,.fullscreen-mode .dash-actions{display:none}
+  .fullscreen-mode .container{max-width:100%;padding:20px 30px}
+
+  /* completion screen */
+  .complete{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 22px;max-width:480px;margin:0 auto}
+  .complete-check{width:90px;height:90px;border-radius:50%;background:linear-gradient(135deg,var(--green),var(--teal));display:flex;align-items:center;justify-content:center;font-size:44px;color:white;margin-bottom:24px;box-shadow:0 14px 36px -8px rgba(22,163,74,0.5);animation:pop 0.5s cubic-bezier(0.34,1.56,0.64,1)}
+  @keyframes pop{0%{transform:scale(0)}100%{transform:scale(1)}}
+
+  .divider{height:1px;background:var(--border);margin:20px 0}
+  .hidden{display:none !important}
+  .text-center{text-align:center}
+  .mt-2{margin-top:8px}.mt-3{margin-top:14px}.mt-4{margin-top:20px}
+  .row-between{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .chip-group{display:flex;gap:8px;flex-wrap:wrap}
+  .info-chip{padding:5px 12px;border-radius:8px;background:var(--surface-2);border:1px solid var(--border);font-size:12px;color:var(--ink-soft);font-weight:500}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="brand" onclick="goHome()">
+      <div class="brand-mark">IA</div>
+      <div class="brand-text">
+        <div class="brand-title">Diagnóstico IA</div>
+        <div class="brand-sub">Madurez Institucional</div>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <div class="sync-badge offline" id="syncBadge" title="Estado de conexión">
+        <div class="sync-dot"></div>
+        <span id="syncText">Local</span>
+      </div>
+      <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="Tema claro/oscuro">🌙</button>
+    </div>
+  </div>
+
+  <!-- ════ SCREEN: HOME ════ -->
+  <div class="screen active" id="screenHome">
+    <div class="home">
+      <div class="home-eyebrow">CONPES 4144 · UNESCO · MEN</div>
+      <h1 class="home-title display">Diagnóstico de <span class="accent">Madurez en IA</span> Institucional</h1>
+      <p class="home-sub">Herramienta de recolección para talleres docentes. Los participantes responden desde su celular, las estadísticas se actualizan en vivo, y se genera un informe institucional automático.</p>
+      <div class="mode-cards">
+        <div class="mode-card facilitator" onclick="enterFacilitator()">
+          <div class="mode-card-icon">🎯</div>
+          <div class="mode-card-title">Soy Facilitador</div>
+          <div class="mode-card-desc">Crear una sala de taller, ver respuestas en tiempo real y generar el informe final.</div>
+        </div>
+        <div class="mode-card" onclick="showJoinPrompt()">
+          <div class="mode-card-icon">✍️</div>
+          <div class="mode-card-title">Soy Participante</div>
+          <div class="mode-card-desc">Tengo un código de sala y quiero responder el diagnóstico desde mi dispositivo.</div>
+        </div>
+      </div>
+      <div class="home-foot">
+        <span>📲 Instalable como app</span>
+        <span>📡 Funciona sin internet</span>
+        <span>🔒 Datos por sala, sin mezclar</span>
+        <span>📊 Informe automático</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════ SCREEN: FACILITATOR ════ -->
+  <div class="screen" id="screenFacilitator">
+    <div class="container">
+      <div class="tabs" id="facTabs">
+        <button class="tab active" onclick="facTab('create')" data-tab="create">➕ Nueva sala</button>
+        <button class="tab" onclick="facTab('live')" data-tab="live" id="tabLive" style="display:none">📡 Sala en vivo</button>
+        <button class="tab" onclick="facTab('dashboard')" data-tab="dashboard" id="tabDash" style="display:none">📊 Estadísticas</button>
+        <button class="tab" onclick="facTab('history')" data-tab="history" data-tab="history">🗂️ Historial</button>
+      </div>
+
+      <!-- TAB: CREATE -->
+      <div id="facCreate">
+        <div class="fac-grid">
+          <div class="panel">
+            <div class="panel-title">Crear sala de taller</div>
+            <div class="panel-sub">Cada sala aísla completamente las respuestas. No se mezclan datos entre talleres.</div>
+            <div class="field">
+              <label class="field-label">Nombre del taller *</label>
+              <input class="field-input" id="rName" placeholder="Ej: Taller Rectoría 2026">
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label class="field-label">Institución</label>
+                <input class="field-input" id="rInst" placeholder="Nombre del colegio">
+              </div>
+              <div class="field">
+                <label class="field-label">Sede</label>
+                <input class="field-input" id="rSede" placeholder="Principal / Rural A...">
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label class="field-label">Jornada</label>
+                <select class="field-select" id="rJornada">
+                  <option value="">Seleccionar</option>
+                  <option>Mañana</option>
+                  <option>Tarde</option>
+                  <option>Única</option>
+                  <option>Nocturna</option>
+                  <option>Fin de semana</option>
+                </select>
+              </div>
+              <div class="field">
+                <label class="field-label">Fecha</label>
+                <input class="field-input" type="date" id="rFecha">
+              </div>
+            </div>
+            <div class="field">
+              <label class="field-label">Facilitador</label>
+              <input class="field-input" id="rFac" placeholder="Tu nombre">
+            </div>
+            <div class="field">
+              <label class="field-label">Descripción (opcional)</label>
+              <textarea class="field-textarea" id="rDesc" placeholder="Objetivo del taller..."></textarea>
+            </div>
+            <button class="btn btn-primary btn-block btn-lg" onclick="createRoom()">Crear sala y generar código →</button>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title">Diagnóstico incluido</div>
+            <div class="panel-sub">5 secciones · 20 preguntas alineadas con CONPES 4144 y UNESCO. Puedes usarlo tal cual o editarlo después.</div>
+            <div id="diagPreview"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: LIVE -->
+      <div id="facLive" class="hidden">
+        <div class="fac-grid">
+          <div class="panel">
+            <div class="room-hero">
+              <div class="room-code-label">Código de sala</div>
+              <div class="room-code" id="liveCode">—</div>
+              <div class="qr-wrap" id="liveQr"></div>
+              <div class="room-url" id="liveUrl"></div>
+            </div>
+            <div class="divider"></div>
+            <div class="row-between">
+              <button class="btn btn-ghost" onclick="copyJoinLink()">🔗 Copiar enlace</button>
+              <button class="btn btn-danger" onclick="closeRoomConfirm()">Cerrar sala</button>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="row-between" style="margin-bottom:16px">
+              <div class="panel-title" style="margin:0">Participantes</div>
+              <span class="info-chip" id="liveRoomName">—</span>
+            </div>
+            <div class="stat-row">
+              <div class="stat-tile accent-blue">
+                <div class="stat-value" id="statConnected">0</div>
+                <div class="stat-label">Conectados</div>
+              </div>
+              <div class="stat-tile accent-green">
+                <div class="stat-value" id="statCompleted">0</div>
+                <div class="stat-label">Completaron</div>
+              </div>
+              <div class="stat-tile accent-amber">
+                <div class="stat-value" id="statAvg">0%</div>
+                <div class="stat-label">Progreso medio</div>
+              </div>
+            </div>
+            <div class="participant-list" id="liveParticipants">
+              <div class="empty"><div class="empty-icon">👥</div><div class="empty-text">Esperando participantes...</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: DASHBOARD -->
+      <div id="facDashboard" class="hidden">
+        <div class="row-between dash-actions" style="margin-bottom:18px">
+          <div>
+            <div class="panel-title" id="dashRoomName" style="margin:0">Estadísticas en vivo</div>
+            <div class="panel-sub" id="dashRoomMeta" style="margin:0">—</div>
+          </div>
+          <div class="chip-group">
+            <button class="btn btn-ghost" onclick="toggleFullscreen()">⛶ Pantalla completa</button>
+            <button class="btn btn-ghost" onclick="exportCSV()">📄 CSV</button>
+            <button class="btn btn-ghost" onclick="exportExcel()">📊 Excel</button>
+            <button class="btn btn-primary" onclick="generateReport()">📑 Informe PDF</button>
+          </div>
+        </div>
+        <div id="dashContent"></div>
+      </div>
+
+      <!-- TAB: HISTORY -->
+      <div id="facHistory" class="hidden">
+        <div class="panel">
+          <div class="panel-title">Historial de talleres</div>
+          <div class="panel-sub">Talleres guardados en este dispositivo. Puedes reabrir, duplicar o exportar.</div>
+          <div id="historyList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════ SCREEN: PARTICIPANT JOIN ════ -->
+  <div class="screen" id="screenJoin">
+    <div class="join">
+      <div class="join-icon">✍️</div>
+      <div class="join-title">Unirse al taller</div>
+      <div class="join-sub" id="joinSub">Ingresa el código que te compartió el facilitador</div>
+      <div class="field">
+        <label class="field-label">Código de sala</label>
+        <input class="field-input" id="joinCode" placeholder="Ej: IA2026-245" style="text-transform:uppercase;font-family:monospace;font-size:18px;text-align:center;letter-spacing:0.1em">
+      </div>
+      <div class="field">
+        <label class="field-label">Tu nombre o alias (opcional)</label>
+        <input class="field-input" id="joinName" placeholder="Ej: Prof. Ana M.">
+      </div>
+      <button class="btn btn-primary btn-block btn-lg" id="joinBtn" onclick="participantJoin()">Entrar al diagnóstico →</button>
+      <div id="joinStatus" class="text-center mt-3" style="font-size:13px;color:var(--ink-soft);min-height:20px"></div>
+    </div>
+  </div>
+
+  <!-- ════ SCREEN: SURVEY ════ -->
+  <div class="screen" id="screenSurvey">
+    <div class="container container-narrow">
+      <div class="survey-head">
+        <div class="row-between">
+          <span class="section-pill" id="surveySectionPill">Sección 1</span>
+          <span class="info-chip" id="surveyCounter">0 / 20</span>
+        </div>
+        <h2 id="surveySectionTitle" style="font-size:22px;margin-top:4px">—</h2>
+        <p class="panel-sub" id="surveySectionDesc" style="margin-top:4px">—</p>
+        <div class="survey-progress-bar"><div class="survey-progress-fill" id="surveyProgress" style="width:0%"></div></div>
+      </div>
+      <div id="surveyQuestions"></div>
+      <div class="survey-nav">
+        <button class="btn btn-ghost" id="surveyPrev" onclick="surveyPrev()">← Anterior</button>
+        <button class="btn btn-primary" id="surveyNext" onclick="surveyNext()">Siguiente →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════ SCREEN: COMPLETE ════ -->
+  <div class="screen" id="screenComplete">
+    <div class="complete">
+      <div class="complete-check">✓</div>
+      <h1 class="display" style="font-size:32px;margin-bottom:10px">¡Gracias por participar!</h1>
+      <p class="home-sub" style="margin-bottom:24px">Tus respuestas fueron registradas. El facilitador verá los resultados en tiempo real.</p>
+      <div class="info-chip" id="completeSync">● Sincronizado</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-title" id="modalTitle">Confirmar</div>
+    <div class="modal-text" id="modalText">—</div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-primary" id="modalConfirm">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-stack" id="toastStack"></div>
+
+<script>
+// =====================================================================
+// PART 1 of 2 — Data model + diagnostic content
+// =====================================================================
+
+// ─── THE DIAGNOSTIC (CONPES 4144 + UNESCO aligned) ───
+const DIAGNOSTIC = {
+  title: "Diagnóstico de Madurez en IA Institucional",
+  sections: [
+    {
+      id: "s1", title: "Gobernanza y Política de IA",
+      desc: "Marco institucional para el uso de inteligencia artificial.",
+      questions: [
+        { id:"q1", type:"semaforo", text:"¿Existe una política escrita sobre el uso de IA en la institución?",
+          help:"Documento formal aprobado que regule el uso de herramientas de IA.",
+          options:[{v:2,c:"green",t:"Sí, documentada y aprobada"},{v:1,c:"amber",t:"Algo informal o en borrador"},{v:0,c:"red",t:"No existe"}] },
+        { id:"q2", type:"semaforo", text:"¿La institución conoce el CONPES 4144 de 2025?",
+          help:"Política Nacional de Inteligencia Artificial de Colombia.",
+          options:[{v:2,c:"green",t:"Sí, lo hemos estudiado"},{v:1,c:"amber",t:"Lo conocemos superficialmente"},{v:0,c:"red",t:"No lo conocemos"}] },
+        { id:"q3", type:"semaforo", text:"¿Hay un responsable o comité de IA en la institución?",
+          help:"Persona o equipo encargado de orientar decisiones sobre IA.",
+          options:[{v:2,c:"green",t:"Sí, está designado"},{v:1,c:"amber",t:"Informalmente alguien lo asume"},{v:0,c:"red",t:"No hay responsable"}] },
+        { id:"q4", type:"likert", text:"¿Qué tan preparada está la institución para gobernar el uso de IA?",
+          help:"1 = nada preparada, 5 = totalmente preparada",
+          options:[{v:1,t:"Nada"},{v:2,t:"Poco"},{v:3,t:"Algo"},{v:4,t:"Bastante"},{v:5,t:"Total"}] },
+      ]
+    },
+    {
+      id: "s2", title: "Protección de Datos",
+      desc: "Manejo responsable de datos personales, especialmente de menores.",
+      questions: [
+        { id:"q5", type:"semaforo", text:"¿La institución protege los datos de los estudiantes al usar IA?",
+          help:"Medidas para evitar exponer datos de menores en herramientas de IA.",
+          options:[{v:2,c:"green",t:"Sí, con protocolos claros"},{v:1,c:"amber",t:"Parcialmente"},{v:0,c:"red",t:"No hay medidas"}] },
+        { id:"q6", type:"semaforo", text:"¿Se conoce la Ley 1581 de 2012 (Habeas Data)?",
+          help:"Régimen de protección de datos personales en Colombia.",
+          options:[{v:2,c:"green",t:"Sí, la aplicamos"},{v:1,c:"amber",t:"La conocemos parcialmente"},{v:0,c:"red",t:"No la conocemos"}] },
+        { id:"q7", type:"semaforo", text:"¿Existe consentimiento informado para usar IA con menores?",
+          help:"Autorización de padres/cuidadores para herramientas que procesan datos.",
+          options:[{v:2,c:"green",t:"Sí, lo gestionamos"},{v:1,c:"amber",t:"A veces"},{v:0,c:"red",t:"No existe"}] },
+        { id:"q8", type:"scale5", text:"Nivel de confianza en el manejo seguro de datos al usar IA",
+          help:"1 = ninguna confianza, 5 = total confianza",
+          options:[{v:1},{v:2},{v:3},{v:4},{v:5}] },
+      ]
+    },
+    {
+      id: "s3", title: "Uso Pedagógico de IA",
+      desc: "Integración de la IA en procesos de enseñanza y aprendizaje.",
+      questions: [
+        { id:"q9", type:"semaforo", text:"¿Los docentes usan IA en su práctica pedagógica?",
+          help:"Uso de herramientas como ChatGPT, Gemini, Claude, etc. en clase o planeación.",
+          options:[{v:2,c:"green",t:"Sí, de forma habitual"},{v:1,c:"amber",t:"Algunos, ocasionalmente"},{v:0,c:"red",t:"Casi no se usa"}] },
+        { id:"q10", type:"semaforo", text:"¿Se diseñan tareas que preservan procesos cognitivos no delegables?",
+          help:"Actividades donde el estudiante razona sin que la IA lo sustituya.",
+          options:[{v:2,c:"green",t:"Sí, intencionalmente"},{v:1,c:"amber",t:"A veces"},{v:0,c:"red",t:"No se considera"}] },
+        { id:"q11", type:"multi", text:"¿Para qué usan los docentes la IA actualmente?",
+          help:"Selecciona todas las que apliquen.",
+          options:[{v:"plan",t:"Planeación de clases"},{v:"eval",t:"Diseño de evaluaciones"},{v:"mat",t:"Crear material didáctico"},{v:"ret",t:"Retroalimentación a estudiantes"},{v:"inv",t:"Investigación"},{v:"adm",t:"Tareas administrativas"}] },
+        { id:"q12", type:"likert", text:"¿Qué tan integrada está la IA en el aula?",
+          help:"1 = nada integrada, 5 = totalmente integrada",
+          options:[{v:1,t:"Nada"},{v:2,t:"Poco"},{v:3,t:"Algo"},{v:4,t:"Bastante"},{v:5,t:"Total"}] },
+      ]
+    },
+    {
+      id: "s4", title: "Formación Docente",
+      desc: "Capacidades y necesidades de formación del equipo docente.",
+      questions: [
+        { id:"q13", type:"semaforo", text:"¿Los docentes han recibido formación en IA?",
+          help:"Cursos, talleres o capacitaciones formales sobre IA educativa.",
+          options:[{v:2,c:"green",t:"Sí, formación estructurada"},{v:1,c:"amber",t:"Algo informal o autodidacta"},{v:0,c:"red",t:"Ninguna formación"}] },
+        { id:"q14", type:"likert", text:"Nivel de competencia del equipo docente en prompting",
+          help:"1 = nulo, 5 = experto",
+          options:[{v:1,t:"Nulo"},{v:2,t:"Bajo"},{v:3,t:"Medio"},{v:4,t:"Alto"},{v:5,t:"Experto"}] },
+        { id:"q15", type:"multi", text:"¿Qué temas de formación en IA priorizaría?",
+          help:"Selecciona los más urgentes.",
+          options:[{v:"prompt",t:"Técnicas de prompting"},{v:"etica",t:"Ética y uso responsable"},{v:"herr",t:"Herramientas específicas"},{v:"eval",t:"Evaluación con IA"},{v:"data",t:"Protección de datos"},{v:"dise",t:"Diseño de actividades"}] },
+        { id:"q16", type:"textlong", text:"¿Qué barrera principal enfrentan para formarse en IA?",
+          help:"Respuesta breve y honesta." },
+      ]
+    },
+    {
+      id: "s5", title: "Ética y Lineamientos UNESCO",
+      desc: "Principios éticos y alineación con estándares internacionales.",
+      questions: [
+        { id:"q17", type:"semaforo", text:"¿Se conocen los principios éticos de IA de la UNESCO?",
+          help:"Recomendación sobre la Ética de la IA (2021).",
+          options:[{v:2,c:"green",t:"Sí, los aplicamos"},{v:1,c:"amber",t:"Los conocemos parcialmente"},{v:0,c:"red",t:"No los conocemos"}] },
+        { id:"q18", type:"semaforo", text:"¿Se promueve la transparencia sobre cuándo se usa IA?",
+          help:"Declarar abiertamente el uso de IA en trabajos y procesos.",
+          options:[{v:2,c:"green",t:"Sí, es norma"},{v:1,c:"amber",t:"A veces"},{v:0,c:"red",t:"No se hace"}] },
+        { id:"q19", type:"semaforo", text:"¿Se aborda el riesgo de sesgos y equidad en el uso de IA?",
+          help:"Conciencia sobre brecha digital y sesgos algorítmicos.",
+          options:[{v:2,c:"green",t:"Sí, activamente"},{v:1,c:"amber",t:"Se menciona"},{v:0,c:"red",t:"No se aborda"}] },
+        { id:"q20", type:"textlong", text:"¿Cuál es su mayor preocupación ética sobre la IA en educación?",
+          help:"Respuesta breve." },
+      ]
+    },
+  ]
+};
+
+// Flatten all questions for easy iteration
+function allQuestions() {
+  const out = [];
+  DIAGNOSTIC.sections.forEach(s => s.questions.forEach(q => out.push({ ...q, sectionId: s.id, sectionTitle: s.title })));
+  return out;
+}
+const TOTAL_QUESTIONS = allQuestions().length;
+
+// ─── App state ───
+const state = {
+  mode: null,            // 'facilitator' | 'participant'
+  theme: localStorage.getItem('diag-theme') || 'light',
+  // facilitator
+  peer: null,
+  room: null,            // {code, name, inst, sede, jornada, fecha, fac, desc, createdAt, status}
+  participants: new Map(),// peerId -> {id, name, conn, answers:{}, progress, completed}
+  // participant
+  pConn: null,
+  pPeer: null,
+  pRoomCode: null,
+  pName: null,
+  pAnswers: {},
+  surveyIndex: 0,
+  // charts
+  charts: {},
+};
+
+// ─── IndexedDB (offline persistence) ───
+const DB_NAME = 'diagnostico-ia';
+let db = null;
+
+function openDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, 1);
+    req.onupgradeneeded = e => {
+      const d = e.target.result;
+      if (!d.objectStoreNames.contains('rooms')) d.createObjectStore('rooms', { keyPath: 'code' });
+      if (!d.objectStoreNames.contains('responses')) {
+        const rs = d.createObjectStore('responses', { keyPath: 'id', autoIncrement: true });
+        rs.createIndex('byRoom', 'room_code', { unique: false });
+      }
+      if (!d.objectStoreNames.contains('pending')) d.createObjectStore('pending', { keyPath: 'id', autoIncrement: true });
+    };
+    req.onsuccess = e => { db = e.target.result; resolve(db); };
+    req.onerror = e => reject(e);
+  });
+}
+
+async function dbPut(store, value) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(store, 'readwrite');
+    tx.objectStore(store).put(value);
+    tx.oncomplete = () => resolve();
+    tx.onerror = e => reject(e);
+  });
+}
+async function dbGetAll(store, indexName, key) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(store, 'readonly');
+    const os = tx.objectStore(store);
+    const req = (indexName && key !== undefined) ? os.index(indexName).getAll(key) : os.getAll();
+    req.onsuccess = () => resolve(req.result || []);
+    req.onerror = e => reject(e);
+  });
+}
+async function dbGet(store, key) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(store, 'readonly');
+    const req = tx.objectStore(store).get(key);
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = e => reject(e);
+  });
+}
+
+// ─── Utility ───
+function $(id){ return document.getElementById(id); }
+function makeRoomCode(){
+  const y = new Date().getFullYear();
+  const n = Math.floor(100 + Math.random()*900);
+  return `IA${y}-${n}`;
+}
+function escapeHtml(s){ return String(s==null?'':s).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c])); }
+function toast(msg, type){
+  const t = document.createElement('div');
+  t.className = 'toast' + (type ? ' '+type : '');
+  t.textContent = msg;
+  $('toastStack').appendChild(t);
+  setTimeout(()=>t.remove(), 3600);
+}
+function initials(name){
+  if(!name) return '?';
+  const parts = name.trim().split(/\s+/);
+  return (parts[0][0] + (parts[1]?parts[1][0]:'')).toUpperCase();
+}
+
+// ─── Theme ───
+function applyTheme(){
+  document.documentElement.setAttribute('data-theme', state.theme);
+  $('themeBtn').textContent = state.theme === 'dark' ? '☀️' : '🌙';
+}
+function toggleTheme(){
+  state.theme = state.theme === 'dark' ? 'light' : 'dark';
+  localStorage.setItem('diag-theme', state.theme);
+  applyTheme();
+  // re-render charts with new colors
+  if(state.mode==='facilitator' && !$('facDashboard').classList.contains('hidden')) renderDashboard();
+}
+
+// ─── Connectivity indicator ───
+function updateSyncBadge(){
+  const badge = $('syncBadge');
+  const online = navigator.onLine;
+  badge.className = 'sync-badge ' + (online ? 'online' : 'offline');
+  $('syncText').textContent = online ? 'En línea' : 'Offline';
+}
+window.addEventListener('online', ()=>{ updateSyncBadge(); toast('Conexión restaurada · sincronizando', 'success'); });
+window.addEventListener('offline', ()=>{ updateSyncBadge(); toast('Sin conexión · guardando local', 'error'); });
+
+// ─── Navigation ───
+function switchScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  $(id).classList.add('active');
+}
+function goHome(){
+  switchScreen('screenHome');
+  state.mode = null;
+}
+function enterFacilitator(){
+  state.mode = 'facilitator';
+  switchScreen('screenFacilitator');
+  renderDiagPreview();
+  renderHistory();
+  // default date
+  $('rFecha').value = new Date().toISOString().split('T')[0];
+}
+function showJoinPrompt(){
+  state.mode = 'participant';
+  switchScreen('screenJoin');
+  setTimeout(()=>$('joinCode').focus(), 200);
+}
+
+// ─── Diagnostic preview (facilitator) ───
+function renderDiagPreview(){
+  const c = $('diagPreview');
+  c.innerHTML = DIAGNOSTIC.sections.map((s,i)=>`
+    <div style="display:flex;gap:12px;padding:11px 0;border-bottom:1px solid var(--border)">
+      <div style="width:28px;height:28px;border-radius:8px;background:var(--surface-2);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:var(--blue);flex-shrink:0">${i+1}</div>
+      <div>
+        <div style="font-weight:600;font-size:14px;color:var(--ink)">${escapeHtml(s.title)}</div>
+        <div style="font-size:12px;color:var(--ink-soft)">${s.questions.length} preguntas · ${escapeHtml(s.desc)}</div>
+      </div>
+    </div>
+  `).join('') + `<div style="margin-top:14px;padding:12px;border-radius:10px;background:var(--surface-2);font-size:13px;color:var(--ink-soft);text-align:center"><strong style="color:var(--ink)">${TOTAL_QUESTIONS} preguntas</strong> en total · ~6 minutos por participante</div>`;
+}
+
+// ─── Modal helper ───
+let modalCallback = null;
+function showModal(title, text, confirmText, cb){
+  $('modalTitle').textContent = title;
+  $('modalText').textContent = text;
+  $('modalConfirm').textContent = confirmText || 'Confirmar';
+  modalCallback = cb;
+  $('modalOverlay').classList.add('show');
+}
+function closeModal(){ $('modalOverlay').classList.remove('show'); modalCallback=null; }
+$('modalConfirm').onclick = ()=>{ if(modalCallback) modalCallback(); closeModal(); };
+
+// init theme + DB on load
+applyTheme();
+updateSyncBadge();
+openDB().catch(e=>console.error('DB error', e));
+</script>
+<script>
+// =====================================================================
+// PART 2 of 2 — Facilitator host, Participant survey, Dashboard, Export
+// =====================================================================
+
+// ─── Facilitator tab switching ───
+function facTab(tab){
+  document.querySelectorAll('#facTabs .tab').forEach(t=>t.classList.toggle('active', t.dataset.tab===tab));
+  ['Create','Live','Dashboard','History'].forEach(s=>{
+    $('fac'+s).classList.toggle('hidden', s.toLowerCase()!==tab);
+  });
+  if(tab==='dashboard') renderDashboard();
+  if(tab==='history') renderHistory();
+}
+
+// ─── CREATE ROOM (Facilitator becomes PeerJS host) ───
+function createRoom(){
+  const name = $('rName').value.trim();
+  if(!name){ toast('Ingresa el nombre del taller', 'error'); return; }
+  if(typeof Peer==='undefined'){ toast('PeerJS no cargó. Verifica internet y recarga.', 'error'); return; }
+
+  const code = makeRoomCode();
+  state.room = {
+    code, name,
+    inst: $('rInst').value.trim(),
+    sede: $('rSede').value.trim(),
+    jornada: $('rJornada').value,
+    fecha: $('rFecha').value,
+    fac: $('rFac').value.trim(),
+    desc: $('rDesc').value.trim(),
+    createdAt: Date.now(),
+    status: 'open',
+  };
+  state.participants = new Map();
+
+  // Persist room locally
+  dbPut('rooms', state.room).catch(e=>console.error(e));
+
+  // Start PeerJS host with deterministic ID from code
+  const peerId = 'diagia-' + code.toLowerCase().replace(/[^a-z0-9]/g,'');
+  try {
+    state.peer = new Peer(peerId, { debug: 1 });
+  } catch(e){ toast('Error creando sala: '+e.message, 'error'); return; }
+
+  const timeout = setTimeout(()=>{
+    if(!state.peer || !state.peer.id){
+      toast('El broker no responde. Recarga e intenta de nuevo.', 'error');
+    }
+  }, 15000);
+
+  state.peer.on('open', ()=>{
+    clearTimeout(timeout);
+    toast('Sala creada: '+code, 'success');
+    showLiveRoom();
+  });
+  state.peer.on('connection', conn => handleParticipantConn(conn));
+  state.peer.on('error', err=>{
+    clearTimeout(timeout);
+    if(err.type==='unavailable-id'){
+      // room code collision, retry with new code
+      state.peer = null;
+      toast('Código en uso, generando otro...', 'error');
+      setTimeout(createRoom, 300);
+    } else {
+      toast('Error de conexión: '+err.type, 'error');
+    }
+  });
+  state.peer.on('disconnected', ()=>{ if(state.peer && !state.peer.destroyed) state.peer.reconnect(); });
+}
+
+function showLiveRoom(){
+  $('tabLive').style.display = '';
+  $('tabDash').style.display = '';
+  facTab('live');
+  $('liveCode').textContent = state.room.code;
+  $('liveRoomName').textContent = state.room.name;
+
+  const base = window.location.href.split('?')[0].split('#')[0];
+  const joinUrl = base + '?sala=' + state.room.code;
+  $('liveUrl').textContent = joinUrl;
+
+  // QR
+  try {
+    const qr = qrcode(0, 'M');
+    qr.addData(joinUrl);
+    qr.make();
+    $('liveQr').innerHTML = qr.createImgTag(5, 0);
+  } catch(e){
+    $('liveQr').innerHTML = `<div style="padding:30px;color:#666;text-align:center"><b>Comparte el código:</b><br>${state.room.code}</div>`;
+  }
+  renderParticipants();
+}
+
+function copyJoinLink(){
+  const base = window.location.href.split('?')[0].split('#')[0];
+  const url = base + '?sala=' + state.room.code;
+  navigator.clipboard?.writeText(url).then(
+    ()=>toast('Enlace copiado', 'success'),
+    ()=>toast('Copia manual: '+url)
+  );
+}
+
+function closeRoomConfirm(){
+  showModal('Cerrar sala', 'Al cerrar la sala ya no se recibirán más respuestas. Los datos quedan guardados y puedes generar el informe. ¿Continuar?', 'Cerrar sala', ()=>{
+    state.room.status = 'closed';
+    dbPut('rooms', state.room);
+    toast('Sala cerrada. Genera el informe en Estadísticas.', 'success');
+    facTab('dashboard');
+  });
+}
+
+// ─── Handle participant connections (host side) ───
+function handleParticipantConn(conn){
+  conn.on('open', ()=>{});
+  conn.on('data', msg => handleParticipantMsg(conn, msg));
+  conn.on('close', ()=>{
+    const p = [...state.participants.values()].find(x=>x.conn===conn);
+    if(p){ p.connected = false; renderParticipants(); }
+  });
+  conn.on('error', e=>console.error('conn err', e));
+}
+
+function handleParticipantMsg(conn, msg){
+  if(state.room.status === 'closed' && msg.type === 'join'){
+    conn.send({ type:'rejected', reason:'La sala está cerrada' });
+    return;
+  }
+  if(msg.type === 'join'){
+    const id = conn.peer;
+    const name = (msg.name || 'Anónimo').slice(0,40);
+    if(!state.participants.has(id)){
+      state.participants.set(id, { id, name, conn, answers:{}, progress:0, completed:false, connected:true, joinedAt:Date.now() });
+    } else {
+      const p = state.participants.get(id);
+      p.conn = conn; p.connected = true; p.name = name;
+    }
+    conn.send({ type:'joined', diagnostic: DIAGNOSTIC, roomName: state.room.name });
+    renderParticipants();
+    toast(name + ' se unió');
+  }
+  if(msg.type === 'answer'){
+    const p = state.participants.get(conn.peer);
+    if(!p) return;
+    p.answers[msg.questionId] = msg.value;
+    p.progress = Object.keys(p.answers).length;
+    // Persist each response (room-isolated)
+    dbPut('responses', {
+      room_code: state.room.code,
+      participant_id: conn.peer,
+      participant_name: p.name,
+      question_id: msg.questionId,
+      value: msg.value,
+      timestamp: Date.now(),
+    }).catch(e=>console.error(e));
+    renderParticipants();
+    if(!$('facDashboard').classList.contains('hidden')) renderDashboard();
+  }
+  if(msg.type === 'complete'){
+    const p = state.participants.get(conn.peer);
+    if(p){ p.completed = true; renderParticipants(); }
+  }
+}
+
+// ─── Render participants list (live) ───
+function renderParticipants(){
+  const list = $('liveParticipants');
+  const ps = [...state.participants.values()];
+  const connected = ps.filter(p=>p.connected).length;
+  const completed = ps.filter(p=>p.completed).length;
+  const avgProgress = ps.length ? Math.round(ps.reduce((a,p)=>a+(p.progress/TOTAL_QUESTIONS),0)/ps.length*100) : 0;
+
+  $('statConnected').textContent = connected;
+  $('statCompleted').textContent = completed;
+  $('statAvg').textContent = avgProgress + '%';
+
+  if(ps.length === 0){
+    list.innerHTML = '<div class="empty"><div class="empty-icon">👥</div><div class="empty-text">Esperando participantes...</div></div>';
+    return;
+  }
+  list.innerHTML = ps.map(p=>{
+    const pct = Math.round(p.progress/TOTAL_QUESTIONS*100);
+    return `<div class="participant-item">
+      <div class="participant-avatar">${initials(p.name)}</div>
+      <div class="participant-name">${escapeHtml(p.name)} ${p.completed?'<span style="color:var(--green)">✓</span>':''} ${!p.connected?'<span style="color:var(--ink-faint);font-size:11px">(desconectado)</span>':''}</div>
+      <div class="pbar"><div class="pbar-fill" style="width:${pct}%"></div></div>
+      <div class="participant-progress">${pct}%</div>
+    </div>`;
+  }).join('');
+}
+
+// =====================================================================
+// PARTICIPANT SIDE
+// =====================================================================
+
+function participantJoin(){
+  const code = $('joinCode').value.trim().toUpperCase();
+  const name = $('joinName').value.trim() || 'Anónimo';
+  if(!code){ toast('Ingresa el código de sala', 'error'); return; }
+  if(typeof Peer==='undefined'){ toast('PeerJS no cargó. Recarga.', 'error'); return; }
+
+  state.pRoomCode = code;
+  state.pName = name;
+  state.pAnswers = {};
+
+  $('joinBtn').disabled = true;
+  $('joinStatus').textContent = '🔄 Conectando a la sala...';
+
+  state.pPeer = new Peer({ debug: 1 });
+  state.pPeer.on('open', ()=>{
+    const hostId = 'diagia-' + code.toLowerCase().replace(/[^a-z0-9]/g,'');
+    const conn = state.pPeer.connect(hostId, { reliable:true });
+    state.pConn = conn;
+
+    let connected = false;
+    const to = setTimeout(()=>{
+      if(!connected){
+        $('joinStatus').textContent = '⚠ No se encontró la sala. Verifica el código.';
+        $('joinBtn').disabled = false;
+        try{conn.close()}catch(e){}
+      }
+    }, 12000);
+
+    conn.on('open', ()=>{
+      connected = true; clearTimeout(to);
+      conn.send({ type:'join', name });
+    });
+    conn.on('data', msg => handleHostMsg(msg));
+    conn.on('close', ()=>{ $('joinStatus').textContent='⚠ Conexión cerrada.'; });
+    conn.on('error', e=>{ $('joinStatus').textContent='⚠ Error: '+(e.type||e.message); $('joinBtn').disabled=false; });
+  });
+  state.pPeer.on('error', e=>{
+    if(e.type==='peer-unavailable'){
+      $('joinStatus').textContent='⚠ Sala no encontrada. Revisa el código.';
+    } else {
+      $('joinStatus').textContent='⚠ Error: '+e.type;
+    }
+    $('joinBtn').disabled=false;
+  });
+}
+
+function handleHostMsg(msg){
+  if(msg.type==='joined'){
+    state.surveyIndex = 0;
+    startSurvey();
+  }
+  if(msg.type==='rejected'){
+    $('joinStatus').textContent = '⚠ ' + msg.reason;
+    $('joinBtn').disabled = false;
+  }
+}
+
+// ─── Survey flow (participant) ───
+function startSurvey(){
+  switchScreen('screenSurvey');
+  state.surveyIndex = 0;
+  renderSurveyQuestion();
+}
+
+function getSurveyQuestions(){ return allQuestions(); }
+
+function renderSurveyQuestion(){
+  const qs = getSurveyQuestions();
+  const q = qs[state.surveyIndex];
+  const section = DIAGNOSTIC.sections.find(s=>s.id===q.sectionId);
+  const sectionIdx = DIAGNOSTIC.sections.indexOf(section)+1;
+
+  $('surveySectionPill').textContent = 'Sección ' + sectionIdx;
+  $('surveySectionTitle').textContent = section.title;
+  $('surveySectionDesc').textContent = section.desc;
+  $('surveyCounter').textContent = (state.surveyIndex+1) + ' / ' + qs.length;
+  $('surveyProgress').style.width = ((state.surveyIndex)/qs.length*100) + '%';
+
+  const c = $('surveyQuestions');
+  const current = state.pAnswers[q.id];
+
+  let optionsHtml = '';
+  if(q.type === 'semaforo'){
+    optionsHtml = '<div class="semaforo">' + q.options.map(o=>`
+      <button class="sem-opt sem-${o.c} ${current===o.v?'selected':''}" onclick="answerQ('${q.id}',${o.v},this,'semaforo')">
+        <span class="sem-dot"></span>
+        <span class="sem-text">${escapeHtml(o.t)}</span>
+      </button>`).join('') + '</div>';
+  } else if(q.type === 'likert' || q.type === 'scale5'){
+    optionsHtml = '<div class="likert">' + q.options.map(o=>`
+      <button class="likert-opt ${current===o.v?'selected':''}" onclick="answerQ('${q.id}',${o.v},this,'likert')">
+        <div class="likert-num">${o.v}</div>
+        ${o.t?`<div class="likert-lab">${escapeHtml(o.t)}</div>`:''}
+      </button>`).join('') + '</div>';
+  } else if(q.type === 'multi'){
+    const cur = Array.isArray(current)?current:[];
+    optionsHtml = '<div class="multi">' + q.options.map(o=>`
+      <button class="multi-opt ${cur.includes(o.v)?'selected':''}" onclick="answerMulti('${q.id}','${o.v}',this)">
+        <span class="multi-check">${cur.includes(o.v)?'✓':''}</span>
+        <span class="multi-text">${escapeHtml(o.t)}</span>
+      </button>`).join('') + '</div>';
+  } else if(q.type === 'textlong' || q.type === 'textshort'){
+    optionsHtml = `<textarea class="field-textarea" id="textAns" placeholder="Escribe tu respuesta..." oninput="answerText('${q.id}',this.value)">${escapeHtml(current||'')}</textarea>`;
+  }
+
+  c.innerHTML = `<div class="question-block">
+    <div class="question-text">${escapeHtml(q.text)}</div>
+    ${q.help?`<div class="question-help">${escapeHtml(q.help)}</div>`:''}
+    ${optionsHtml}
+  </div>`;
+
+  // nav buttons
+  $('surveyPrev').style.visibility = state.surveyIndex===0 ? 'hidden' : 'visible';
+  const isLast = state.surveyIndex === qs.length-1;
+  $('surveyNext').textContent = isLast ? 'Finalizar ✓' : 'Siguiente →';
+}
+
+function answerQ(qId, val, el, type){
+  state.pAnswers[qId] = val;
+  // visual
+  el.parentElement.querySelectorAll(type==='semaforo'?'.sem-opt':'.likert-opt').forEach(o=>o.classList.remove('selected'));
+  el.classList.add('selected');
+  // send to host
+  sendAnswer(qId, val);
+  // auto-advance for single-select after short delay
+  setTimeout(()=>{ if(state.surveyIndex < getSurveyQuestions().length-1) surveyNext(); }, 350);
+}
+function answerMulti(qId, val, el){
+  let cur = Array.isArray(state.pAnswers[qId]) ? state.pAnswers[qId] : [];
+  if(cur.includes(val)) cur = cur.filter(v=>v!==val);
+  else cur = [...cur, val];
+  state.pAnswers[qId] = cur;
+  el.classList.toggle('selected', cur.includes(val));
+  el.querySelector('.multi-check').textContent = cur.includes(val)?'✓':'';
+  sendAnswer(qId, cur);
+}
+function answerText(qId, val){
+  state.pAnswers[qId] = val;
+  // debounce send
+  clearTimeout(window._textTimer);
+  window._textTimer = setTimeout(()=>sendAnswer(qId, val), 600);
+}
+
+function sendAnswer(qId, val){
+  try {
+    if(state.pConn && state.pConn.open){
+      state.pConn.send({ type:'answer', questionId:qId, value:val });
+    } else {
+      // offline: queue in IndexedDB
+      dbPut('pending', { room_code:state.pRoomCode, question_id:qId, value:val, timestamp:Date.now() });
+    }
+  } catch(e){ console.error(e); }
+}
+
+function surveyNext(){
+  const qs = getSurveyQuestions();
+  if(state.surveyIndex >= qs.length-1){
+    finishSurvey();
+    return;
+  }
+  state.surveyIndex++;
+  renderSurveyQuestion();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function surveyPrev(){
+  if(state.surveyIndex>0){ state.surveyIndex--; renderSurveyQuestion(); window.scrollTo({top:0,behavior:'smooth'}); }
+}
+
+function finishSurvey(){
+  try { if(state.pConn && state.pConn.open) state.pConn.send({ type:'complete' }); } catch(e){}
+  switchScreen('screenComplete');
+  $('completeSync').textContent = navigator.onLine ? '● Sincronizado' : '● Guardado local (se sincroniza al reconectar)';
+}
+
+// =====================================================================
+// DASHBOARD (facilitator stats)
+// =====================================================================
+
+function getThemeColors(){
+  const dark = state.theme==='dark';
+  return {
+    text: dark ? '#9FB3C8' : '#475569',
+    grid: dark ? '#1E3050' : '#E2E8F0',
+    green:'#22C55E', amber:'#FBBF24', red:'#EF4444', blue:'#2A6FDB', teal:'#1CA7A0',
+  };
+}
+
+function collectAnswers(){
+  // gather all participant answers into per-question arrays
+  const byQ = {};
+  allQuestions().forEach(q=> byQ[q.id] = []);
+  state.participants.forEach(p=>{
+    Object.entries(p.answers).forEach(([qid,val])=>{
+      if(byQ[qid]) byQ[qid].push(val);
+    });
+  });
+  return byQ;
+}
+
+function computeSectionScores(byQ){
+  // Average normalized score (0-100) per section, using semaforo(0-2), likert/scale(1-5)
+  return DIAGNOSTIC.sections.map(s=>{
+    let total=0, count=0;
+    s.questions.forEach(q=>{
+      const ans = byQ[q.id] || [];
+      if(q.type==='semaforo'){
+        ans.forEach(v=>{ total += (v/2)*100; count++; });
+      } else if(q.type==='likert'||q.type==='scale5'){
+        ans.forEach(v=>{ total += ((v-1)/4)*100; count++; });
+      }
+    });
+    return { title:s.title, score: count? Math.round(total/count):0, n:count };
+  });
+}
+
+function renderDashboard(){
+  if(!state.room){ $('dashContent').innerHTML='<div class="empty"><div class="empty-icon">📊</div><div class="empty-text">Crea una sala primero.</div></div>'; return; }
+  $('dashRoomName').textContent = state.room.name;
+  $('dashRoomMeta').textContent = [state.room.inst, state.room.sede, state.room.jornada, state.room.fecha].filter(Boolean).join(' · ') || 'Sin metadatos';
+
+  const byQ = collectAnswers();
+  const sectionScores = computeSectionScores(byQ);
+  const overall = sectionScores.length ? Math.round(sectionScores.reduce((a,s)=>a+s.score,0)/sectionScores.length) : 0;
+  const totalParticipants = state.participants.size;
+
+  // maturity level
+  let level, levelColor, levelEmoji;
+  if(overall>=70){ level='Avanzado'; levelColor='var(--green)'; levelEmoji='🟢'; }
+  else if(overall>=40){ level='En desarrollo'; levelColor='var(--amber)'; levelEmoji='🟡'; }
+  else { level='Inicial'; levelColor='var(--red)'; levelEmoji='🔴'; }
+
+  let html = `
+    <div class="stat-row" style="margin-bottom:18px">
+      <div class="stat-tile accent-blue"><div class="stat-value">${totalParticipants}</div><div class="stat-label">Participantes</div></div>
+      <div class="stat-tile accent-green"><div class="stat-value">${[...state.participants.values()].filter(p=>p.completed).length}</div><div class="stat-label">Completaron</div></div>
+      <div class="stat-tile accent-amber"><div class="stat-value">${overall}%</div><div class="stat-label">Madurez global</div></div>
+    </div>
+
+    <div class="madurez-card" style="margin-bottom:18px">
+      <div style="font-size:13px;opacity:0.8;letter-spacing:0.1em;text-transform:uppercase">Nivel de madurez institucional</div>
+      <div class="madurez-score">${overall}%</div>
+      <div class="madurez-level" style="background:${levelColor}">${levelEmoji} ${level}</div>
+    </div>
+
+    <div class="chart-grid" style="margin-bottom:18px">
+      <div class="chart-card">
+        <div class="chart-card-title">Radar por sección</div>
+        <div class="chart-card-sub">Madurez relativa en cada dimensión</div>
+        <div class="chart-canvas-wrap tall"><canvas id="chartRadar"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-card-title">Comparativo de secciones</div>
+        <div class="chart-card-sub">Puntaje 0–100 por dimensión</div>
+        <div class="chart-canvas-wrap tall"><canvas id="chartBars"></canvas></div>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-bottom:18px">
+      <div class="panel-title">Resultados por pregunta</div>
+      <div class="panel-sub">Distribución de respuestas (semáforo institucional)</div>
+      <div id="qResults"></div>
+    </div>
+  `;
+  $('dashContent').innerHTML = html;
+
+  // Destroy old charts
+  Object.values(state.charts).forEach(c=>{ try{c.destroy()}catch(e){} });
+  state.charts = {};
+
+  const colors = getThemeColors();
+
+  // Radar
+  const radarCtx = $('chartRadar');
+  if(radarCtx){
+    state.charts.radar = new Chart(radarCtx, {
+      type:'radar',
+      data:{ labels: sectionScores.map(s=>s.title.split(' ').slice(0,2).join(' ')),
+        datasets:[{ label:'Madurez', data: sectionScores.map(s=>s.score),
+          backgroundColor:'rgba(42,111,219,0.18)', borderColor:colors.blue, borderWidth:2,
+          pointBackgroundColor:colors.teal, pointRadius:4 }] },
+      options:{ responsive:true, maintainAspectRatio:false,
+        scales:{ r:{ min:0,max:100, ticks:{ color:colors.text, backdropColor:'transparent', stepSize:25 }, grid:{color:colors.grid}, angleLines:{color:colors.grid}, pointLabels:{color:colors.text, font:{size:11}} } },
+        plugins:{ legend:{display:false} } }
+    });
+  }
+
+  // Bars
+  const barCtx = $('chartBars');
+  if(barCtx){
+    state.charts.bars = new Chart(barCtx, {
+      type:'bar',
+      data:{ labels: sectionScores.map(s=>s.title.split(' ').slice(0,2).join(' ')),
+        datasets:[{ data: sectionScores.map(s=>s.score),
+          backgroundColor: sectionScores.map(s=> s.score>=70?colors.green : s.score>=40?colors.amber : colors.red),
+          borderRadius:8 }] },
+      options:{ responsive:true, maintainAspectRatio:false, indexAxis:'y',
+        scales:{ x:{ min:0,max:100, ticks:{color:colors.text}, grid:{color:colors.grid} }, y:{ ticks:{color:colors.text}, grid:{display:false} } },
+        plugins:{ legend:{display:false} } }
+    });
+  }
+
+  // Question results
+  renderQuestionResults(byQ);
+}
+
+function renderQuestionResults(byQ){
+  const c = $('qResults');
+  const semColors = { green:'#22C55E', amber:'#FBBF24', red:'#EF4444' };
+  let html = '';
+  allQuestions().forEach(q=>{
+    const ans = byQ[q.id] || [];
+    if(q.type==='semaforo'){
+      const counts = {}; q.options.forEach(o=>counts[o.v]=0);
+      ans.forEach(v=>{ if(counts[v]!==undefined) counts[v]++; });
+      const total = ans.length || 1;
+      html += `<div class="qresult"><div class="qresult-text">${escapeHtml(q.text)}</div><div class="qresult-bars">`;
+      q.options.forEach(o=>{
+        const pct = Math.round(counts[o.v]/total*100);
+        html += `<div class="qbar-row"><div class="qbar-label">${escapeHtml(o.t)}</div><div class="qbar-track"><div class="qbar-fill" style="width:${pct}%;background:${semColors[o.c]}">${pct>12?pct+'%':''}</div></div><div class="qbar-pct">${counts[o.v]}</div></div>`;
+      });
+      html += `</div></div>`;
+    } else if(q.type==='likert'||q.type==='scale5'){
+      const avg = ans.length ? (ans.reduce((a,v)=>a+v,0)/ans.length).toFixed(1) : '—';
+      html += `<div class="qresult"><div class="qresult-text">${escapeHtml(q.text)}</div><div style="display:flex;align-items:center;gap:12px"><div style="font-family:'Sora';font-weight:800;font-size:28px;color:var(--blue)">${avg}</div><div style="font-size:12px;color:var(--ink-soft)">promedio (${ans.length} respuestas, escala 1-5)</div></div></div>`;
+    } else if(q.type==='multi'){
+      const counts={}; q.options.forEach(o=>counts[o.v]=0);
+      ans.forEach(arr=>{ (Array.isArray(arr)?arr:[]).forEach(v=>{ if(counts[v]!==undefined) counts[v]++; }); });
+      const total = ans.length||1;
+      html += `<div class="qresult"><div class="qresult-text">${escapeHtml(q.text)}</div><div class="qresult-bars">`;
+      q.options.forEach(o=>{
+        const pct = Math.round(counts[o.v]/total*100);
+        html += `<div class="qbar-row"><div class="qbar-label">${escapeHtml(o.t)}</div><div class="qbar-track"><div class="qbar-fill" style="width:${pct}%;background:var(--blue)">${pct>12?pct+'%':''}</div></div><div class="qbar-pct">${counts[o.v]}</div></div>`;
+      });
+      html += `</div></div>`;
+    } else if(q.type==='textlong'||q.type==='textshort'){
+      html += `<div class="qresult"><div class="qresult-text">${escapeHtml(q.text)}</div><div style="display:flex;flex-direction:column;gap:6px">`;
+      if(ans.length===0) html += `<div style="font-size:13px;color:var(--ink-faint);font-style:italic">Sin respuestas aún</div>`;
+      ans.slice(0,8).forEach(t=>{ if(t&&t.trim()) html += `<div style="font-size:13px;padding:8px 12px;background:var(--surface-2);border-radius:8px;border-left:3px solid var(--blue)">"${escapeHtml(t)}"</div>`; });
+      if(ans.length>8) html += `<div style="font-size:12px;color:var(--ink-faint)">+ ${ans.length-8} respuestas más (ver exportación)</div>`;
+      html += `</div></div>`;
+    }
+  });
+  c.innerHTML = html || '<div class="empty"><div class="empty-text">Aún no hay respuestas.</div></div>';
+}
+
+function toggleFullscreen(){
+  document.body.classList.toggle('fullscreen-mode');
+  if(document.body.classList.contains('fullscreen-mode')){
+    document.documentElement.requestFullscreen?.();
+  } else {
+    document.exitFullscreen?.();
+  }
+  setTimeout(renderDashboard, 200);
+}
+
+// =====================================================================
+// EXPORT (CSV, Excel, PDF report)
+// =====================================================================
+
+function buildExportRows(){
+  const rows = [];
+  const qs = allQuestions();
+  state.participants.forEach(p=>{
+    qs.forEach(q=>{
+      let val = p.answers[q.id];
+      if(Array.isArray(val)) val = val.join('; ');
+      rows.push({
+        Sala: state.room.code, Taller: state.room.name,
+        Participante: p.name, Seccion: q.sectionTitle,
+        Pregunta: q.text, Respuesta: val!==undefined?val:'',
+      });
+    });
+  });
+  return rows;
+}
+
+function exportCSV(){
+  if(state.participants.size===0){ toast('No hay respuestas para exportar', 'error'); return; }
+  const rows = buildExportRows();
+  const headers = Object.keys(rows[0]);
+  const csv = [headers.join(',')].concat(
+    rows.map(r=>headers.map(h=>`"${String(r[h]).replace(/"/g,'""')}"`).join(','))
+  ).join('\n');
+  downloadBlob('\ufeff'+csv, `diagnostico_${state.room.code}.csv`, 'text/csv;charset=utf-8');
+  toast('CSV exportado', 'success');
+}
+
+function exportExcel(){
+  if(state.participants.size===0){ toast('No hay respuestas para exportar', 'error'); return; }
+  if(typeof XLSX==='undefined'){ toast('Librería Excel no cargó', 'error'); return; }
+  const rows = buildExportRows();
+  const ws = XLSX.utils.json_to_sheet(rows);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Respuestas');
+  // summary sheet
+  const byQ = collectAnswers();
+  const sectionScores = computeSectionScores(byQ);
+  const summary = sectionScores.map(s=>({ Seccion:s.title, 'Madurez (%)':s.score, Respuestas:s.n }));
+  const ws2 = XLSX.utils.json_to_sheet(summary);
+  XLSX.utils.book_append_sheet(wb, ws2, 'Resumen');
+  XLSX.writeFile(wb, `diagnostico_${state.room.code}.xlsx`);
+  toast('Excel exportado', 'success');
+}
+
+function generateReport(){
+  if(state.participants.size===0){ toast('No hay respuestas para el informe', 'error'); return; }
+  if(typeof jspdf==='undefined' && typeof window.jspdf==='undefined'){ toast('Librería PDF no cargó', 'error'); return; }
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit:'pt', format:'a4' });
+  const W = doc.internal.pageSize.getWidth();
+  const H = doc.internal.pageSize.getHeight();
+  let y = 0;
+
+  const byQ = collectAnswers();
+  const sectionScores = computeSectionScores(byQ);
+  const overall = sectionScores.length ? Math.round(sectionScores.reduce((a,s)=>a+s.score,0)/sectionScores.length) : 0;
+  let level = overall>=70?'Avanzado':overall>=40?'En desarrollo':'Inicial';
+
+  // Header band
+  doc.setFillColor(11,37,69); doc.rect(0,0,W,120,'F');
+  doc.setTextColor(255,255,255);
+  doc.setFont('helvetica','bold'); doc.setFontSize(22);
+  doc.text('Informe de Madurez en IA', 40, 55);
+  doc.setFont('helvetica','normal'); doc.setFontSize(12);
+  doc.text(state.room.name, 40, 78);
+  doc.setFontSize(9); doc.setTextColor(200,210,230);
+  doc.text([state.room.inst, state.room.sede, state.room.jornada, state.room.fecha].filter(Boolean).join('  ·  '), 40, 96);
+  y = 150;
+
+  // helper
+  function heading(t){ doc.setFont('helvetica','bold'); doc.setFontSize(14); doc.setTextColor(11,37,69); doc.text(t, 40, y); y+=8; doc.setDrawColor(42,111,219); doc.setLineWidth(2); doc.line(40,y,90,y); y+=18; }
+  function para(t, size){ doc.setFont('helvetica','normal'); doc.setFontSize(size||10); doc.setTextColor(40,50,70); const lines = doc.splitTextToSize(t, W-80); doc.text(lines, 40, y); y += lines.length*(size||10)*1.4 + 8; }
+  function checkPage(){ if(y>H-80){ doc.addPage(); y=50; } }
+
+  // 1. Resumen ejecutivo
+  heading('1. Resumen ejecutivo');
+  const completedN = [...state.participants.values()].filter(p=>p.completed).length;
+  para(`Este informe presenta los resultados del diagnóstico de madurez en inteligencia artificial aplicado en el taller "${state.room.name}". Participaron ${state.participants.size} docentes, de los cuales ${completedN} completaron el diagnóstico. El nivel de madurez institucional global alcanzó un ${overall}%, ubicando a la institución en el nivel "${level}".`);
+  checkPage();
+
+  // Maturity interpretation
+  let interp = '';
+  if(overall<40) interp = 'Se evidencia baja formalización de políticas institucionales de IA y un conocimiento limitado del CONPES 4144 y los lineamientos UNESCO. La institución se encuentra en una fase inicial que requiere acciones estructurantes prioritarias en gobernanza, protección de datos y formación docente.';
+  else if(overall<70) interp = 'La institución muestra avances en la adopción de IA pero con desarrollo desigual entre dimensiones. Existen prácticas en curso que requieren formalización, sistematización y fortalecimiento, especialmente en gobernanza y protección de datos de menores.';
+  else interp = 'La institución demuestra un nivel avanzado de madurez en IA, con políticas establecidas y prácticas pedagógicas consolidadas. Los esfuerzos deben orientarse a sostener, profundizar y compartir las buenas prácticas, manteniendo la vigilancia ética continua.';
+  para(interp);
+  checkPage();
+
+  // 2. Participación
+  heading('2. Participación');
+  para(`Total de participantes conectados: ${state.participants.size}\nCompletaron el diagnóstico: ${completedN}\nTasa de finalización: ${state.participants.size?Math.round(completedN/state.participants.size*100):0}%`);
+  checkPage();
+
+  // 3. Resultados por sección
+  heading('3. Resultados estadísticos por sección');
+  sectionScores.forEach(s=>{
+    checkPage();
+    const barW = (W-80)*(s.score/100);
+    doc.setFont('helvetica','bold'); doc.setFontSize(10); doc.setTextColor(40,50,70);
+    doc.text(`${s.title}: ${s.score}%`, 40, y); y+=6;
+    doc.setFillColor(226,232,240); doc.roundedRect(40,y,W-80,10,3,3,'F');
+    const col = s.score>=70?[34,197,94]:s.score>=40?[245,158,11]:[220,38,38];
+    doc.setFillColor(...col); doc.roundedRect(40,y,Math.max(barW,3),10,3,3,'F');
+    y+=24;
+  });
+  checkPage();
+
+  // 4. Fortalezas
+  heading('4. Fortalezas detectadas');
+  const strengths = sectionScores.filter(s=>s.score>=60).sort((a,b)=>b.score-a.score);
+  if(strengths.length){
+    strengths.forEach(s=> para(`• ${s.title} (${s.score}%): dimensión con desempeño destacado que constituye una base sólida.`, 10));
+  } else { para('• No se identifican fortalezas consolidadas (todas las dimensiones bajo 60%). Esto indica una oportunidad de crecimiento estructural.'); }
+  checkPage();
+
+  // 5. Riesgos
+  heading('5. Riesgos detectados');
+  const risks = sectionScores.filter(s=>s.score<40).sort((a,b)=>a.score-b.score);
+  if(risks.length){
+    risks.forEach(s=> para(`• ${s.title} (${s.score}%): dimensión crítica que requiere atención prioritaria e inmediata.`, 10));
+  } else { para('• No se detectan dimensiones en nivel crítico. La institución mantiene un piso aceptable en todas las áreas.'); }
+  checkPage();
+
+  // 6. Recomendaciones
+  heading('6. Recomendaciones');
+  const recs = [];
+  sectionScores.forEach(s=>{
+    if(s.score<40){
+      if(s.title.includes('Gobernanza')) recs.push('Formular y aprobar una política institucional de IA alineada con el CONPES 4144, designando un comité responsable.');
+      else if(s.title.includes('Protección')) recs.push('Establecer protocolos de protección de datos de menores conforme a la Ley 1581, incluyendo consentimiento informado.');
+      else if(s.title.includes('Pedagógico')) recs.push('Diseñar lineamientos para el uso pedagógico de IA que preserven los procesos cognitivos no delegables de los estudiantes.');
+      else if(s.title.includes('Formación')) recs.push('Implementar un plan de formación docente en IA priorizando prompting, ética y herramientas prácticas.');
+      else if(s.title.includes('Ética')) recs.push('Socializar los principios éticos de la UNESCO y promover la transparencia en el uso de IA.');
+    }
+  });
+  if(recs.length===0) recs.push('Sostener las buenas prácticas actuales y avanzar hacia la innovación pedagógica con IA, documentando y compartiendo experiencias exitosas.');
+  recs.forEach(r=>{ checkPage(); para('• '+r, 10); });
+  checkPage();
+
+  // 7. Hoja de ruta
+  heading('7. Hoja de ruta sugerida (6 meses)');
+  const roadmap = [
+    ['Mes 1-2', 'Conformar comité de IA. Estudiar CONPES 4144 y UNESCO. Diagnóstico de partida (este informe).'],
+    ['Mes 3-4', 'Redactar política institucional de IA y protocolos de protección de datos. Primer ciclo de formación docente.'],
+    ['Mes 5-6', 'Pilotar uso pedagógico de IA en aulas. Evaluar resultados. Ajustar política. Segundo diagnóstico comparativo.'],
+  ];
+  roadmap.forEach(([t,d])=>{
+    checkPage();
+    doc.setFont('helvetica','bold'); doc.setFontSize(10); doc.setTextColor(42,111,219);
+    doc.text(t, 40, y); y+=14;
+    doc.setFont('helvetica','normal'); doc.setTextColor(40,50,70);
+    const lines = doc.splitTextToSize(d, W-80); doc.text(lines, 40, y); y += lines.length*14 + 10;
+  });
+
+  // Footer on all pages
+  const pageCount = doc.internal.getNumberOfPages();
+  for(let i=1;i<=pageCount;i++){
+    doc.setPage(i);
+    doc.setFont('helvetica','normal'); doc.setFontSize(8); doc.setTextColor(150,160,180);
+    doc.text(`Diagnóstico IA · ${state.room.code} · Generado ${new Date().toLocaleDateString('es-CO')} · Página ${i}/${pageCount}`, 40, H-25);
+  }
+
+  doc.save(`Informe_${state.room.code}.pdf`);
+  toast('Informe PDF generado', 'success');
+}
+
+function downloadBlob(content, filename, type){
+  const blob = new Blob([content], { type });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename; a.click();
+  setTimeout(()=>URL.revokeObjectURL(url), 1000);
+}
+
+// =====================================================================
+// HISTORY
+// =====================================================================
+async function renderHistory(){
+  const c = $('historyList');
+  let rooms = [];
+  try { rooms = await dbGetAll('rooms'); } catch(e){}
+  rooms.sort((a,b)=>b.createdAt-a.createdAt);
+  if(rooms.length===0){
+    c.innerHTML = '<div class="empty"><div class="empty-icon">🗂️</div><div class="empty-text">No hay talleres guardados aún.</div></div>';
+    return;
+  }
+  c.innerHTML = rooms.map(r=>`
+    <div class="history-item">
+      <div class="history-info">
+        <div class="history-name">${escapeHtml(r.name)}</div>
+        <div class="history-meta">${escapeHtml(r.code)} · ${[r.inst,r.sede,r.jornada].filter(Boolean).map(escapeHtml).join(' · ')||'Sin metadatos'} · ${new Date(r.createdAt).toLocaleDateString('es-CO')}</div>
+      </div>
+      <span class="history-badge ${r.status==='open'?'open':'closed'}">${r.status==='open'?'Abierta':'Cerrada'}</span>
+      <button class="btn btn-ghost" onclick="duplicateRoom('${r.code}')" style="padding:8px 14px">Duplicar</button>
+    </div>
+  `).join('');
+}
+
+async function duplicateRoom(code){
+  const r = await dbGet('rooms', code);
+  if(!r) return;
+  enterFacilitator();
+  facTab('create');
+  $('rName').value = r.name + ' (copia)';
+  $('rInst').value = r.inst||'';
+  $('rSede').value = r.sede||'';
+  $('rJornada').value = r.jornada||'';
+  $('rFac').value = r.fac||'';
+  $('rDesc').value = r.desc||'';
+  toast('Datos cargados. Ajusta y crea la nueva sala.', 'success');
+}
+
+// =====================================================================
+// PWA: service worker + manifest (inline)
+// =====================================================================
+(function setupPWA(){
+  // Inline manifest
+  const manifest = {
+    name: 'Diagnóstico IA Institucional',
+    short_name: 'Diagnóstico IA',
+    start_url: '.',
+    display: 'standalone',
+    background_color: '#0B2545',
+    theme_color: '#0B2545',
+    icons: [{
+      src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230B2545'/%3E%3Ctext x='50' y='68' font-size='54' text-anchor='middle' fill='%23fff' font-family='sans-serif' font-weight='bold'%3EIA%3C/text%3E%3C/svg%3E",
+      sizes: '192x192', type: 'image/svg+xml', purpose: 'any'
+    }]
+  };
+  const blob = new Blob([JSON.stringify(manifest)], { type:'application/json' });
+  const link = document.createElement('link');
+  link.rel = 'manifest';
+  link.href = URL.createObjectURL(blob);
+  document.head.appendChild(link);
+
+  // Service worker (offline cache) - registered from blob
+  if('serviceWorker' in navigator){
+    const swCode = `
+      const CACHE='diag-ia-v1';
+      self.addEventListener('install',e=>{self.skipWaiting()});
+      self.addEventListener('activate',e=>{e.waitUntil(clients.claim())});
+      self.addEventListener('fetch',e=>{
+        e.respondWith(
+          caches.open(CACHE).then(cache=>
+            cache.match(e.request).then(cached=>{
+              const fetchP = fetch(e.request).then(resp=>{
+                if(e.request.method==='GET' && resp.status===200) cache.put(e.request, resp.clone());
+                return resp;
+              }).catch(()=>cached);
+              return cached || fetchP;
+            })
+          )
+        );
+      });
+    `;
+    const swBlob = new Blob([swCode], { type:'application/javascript' });
+    const swUrl = URL.createObjectURL(swBlob);
+    navigator.serviceWorker.register(swUrl).catch(e=>console.log('SW registration skipped:', e.message));
+  }
+})();
+
+// =====================================================================
+// AUTO-JOIN if ?sala=CODE in URL (participant via QR)
+// =====================================================================
+(function checkAutoJoin(){
+  const params = new URLSearchParams(window.location.search);
+  const sala = params.get('sala');
+  if(sala){
+    state.mode = 'participant';
+    switchScreen('screenJoin');
+    $('joinCode').value = sala.toUpperCase();
+    $('joinSub').textContent = 'Sala: ' + sala.toUpperCase() + ' · Ingresa tu nombre y entra';
+    setTimeout(()=>$('joinName').focus(), 300);
+  }
+})();
+
+// Enter key on join
+$('joinCode').addEventListener('keypress', e=>{ if(e.key==='Enter') $('joinName').focus(); });
+$('joinName').addEventListener('keypress', e=>{ if(e.key==='Enter') participantJoin(); });
+</script>
+</body>
+</html>
